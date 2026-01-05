@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Wedding of Diana & Ikbal | Editorial Edition</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts: Bodoni Moda (Fashion Serif), Jost (Modern Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;0,6..96,900;1,6..96,400&family=Jost:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- PALET WARNA EDITORIAL --- */
+        :root {
+            --paper-bg: #F2F0EA; /* Warna Kertas Krem */
+            --ink-black: #1A1A1A; /* Hitam Tinta */
+            --accent-rust: #C1666B; /* Merah Bata Pudar */
+            --accent-gold: #D4AF37;
+            --text-grey: #666666;
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--ink-black);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- TEKSTUR KERTAS (NOISE) --- */
+        .grain-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 50;
+            background-image: url("https://upload.wikimedia.org/wikipedia/commons/7/76/Noise.png"); /* Placeholder noise pattern */
+            opacity: 0.05;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .font-fashion { font-family: 'Bodoni Moda', serif; }
+        
+        /* Judul Besar (Masthead) */
+        .masthead {
+            font-size: clamp(3rem, 15vw, 12rem);
+            line-height: 0.8;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        /* --- MARQUEE (RUNNING TEXT) --- */
+        .marquee-container {
+            width: 100%; overflow: hidden; white-space: nowrap;
+            background: var(--ink-black); color: var(--paper-bg);
+            padding: 10px 0; border-top: 1px solid var(--ink-black); border-bottom: 1px solid var(--ink-black);
+        }
+        .marquee-content {
+            display: inline-block; animation: marquee 20s linear infinite;
+        }
+        .marquee-content span {
+            display: inline-block; padding-left: 50px; font-family: 'Jost', sans-serif; 
+            text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; font-weight: 600;
+        }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* --- IMAGE EFFECTS --- */
+        .editorial-img {
+            filter: grayscale(100%) contrast(1.1);
+            transition: all 0.6s ease;
+            position: relative;
+        }
+        /* Efek berubah warna saat disentuh/hover */
+        .editorial-img:hover { filter: grayscale(0%); }
+        
+        .img-reveal-mask {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--ink-black); z-index: 2;
+            transition: height 1s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .img-reveal-mask.revealed { height: 0%; }
+
+        /* --- LAYOUT GRID --- */
+        .bento-grid {
+            display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem;
+        }
+
+        /* --- COVER REVEAL (SLIDING PANELS) --- */
+        #cover-magazine {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--paper-bg);
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 1s ease-in-out;
+        }
+        .cover-content { padding: 2rem; position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        
+        /* Garis Vertikal Halus */
+        .vertical-line {
+            width: 1px; height: 100px; background-color: var(--ink-black); margin: 0 auto;
+        }
+
+        /* --- BUTTON STYLES --- */
+        .btn-fashion {
+            background: transparent; border: 1px solid var(--ink-black);
+            color: var(--ink-black); padding: 15px 40px;
+            font-family: 'Jost', sans-serif; text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; font-weight: 600;
+            position: relative; overflow: hidden; transition: all 0.3s;
+            cursor: pointer;
+        }
+        .btn-fashion::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: var(--ink-black); transition: all 0.3s; z-index: -1;
+        }
+        .btn-fashion:hover { color: var(--paper-bg); }
+        .btn-fashion:hover::before { left: 0; }
+
+        /* --- TICKET STUB RSVP --- */
+        .ticket-stub {
+            background: white; border: 1px solid #ddd;
+            position: relative; overflow: hidden;
+            mask-image: radial-gradient(circle at 0 10px, transparent 10px, black 11px), radial-gradient(circle at 100% 10px, transparent 10px, black 11px);
+            mask-position: 0 0, 0 0; mask-size: 100% 20px; mask-repeat: repeat-y;
+            /* Simple fallback border style if mask doesn't work perfectly everywhere */
+            border-left: 2px dashed #ccc; border-right: 2px dashed #ccc;
+        }
+
+        /* --- MUSIC PLAYER (MINIMAL) --- */
+        .music-minimal {
+            position: fixed; bottom: 30px; left: 30px; z-index: 100;
+            display: flex; align-items: center; gap: 10px; cursor: pointer;
+        }
+        .sound-wave {
+            display: flex; align-items: flex-end; gap: 3px; height: 20px;
+        }
+        .bar {
+            width: 3px; background-color: var(--ink-black); animation: sound 1s infinite;
+        }
+        .bar:nth-child(2) { animation-duration: 1.2s; }
+        .bar:nth-child(3) { animation-duration: 0.8s; }
+        .bar:nth-child(4) { animation-duration: 1.1s; }
+        .paused .bar { height: 2px !important; animation: none; }
+        @keyframes sound { 0%, 100% { height: 3px; } 50% { height: 20px; } }
+
+        /* --- DROP CAP (HURUF PERTAMA BESAR) --- */
+        .drop-cap::first-letter {
+            float: left; font-family: 'Bodoni Moda', serif; font-size: 4.5rem; line-height: 0.8;
+            padding-right: 10px; padding-top: 4px; color: var(--ink-black);
+        }
+
+        /* --- ROTATING BADGE --- */
+        .badge-spin {
+            position: absolute; width: 100px; height: 100px;
+            animation: spin 10s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- GRAIN OVERLAY -->
+    <div class="grain-overlay"></div>
+
+    <!-- AUDIO -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- MUSIC PLAYER -->
+    <div class="music-minimal" onclick="toggleMusic()" id="music-ctrl">
+        <div class="sound-wave paused" id="sound-bars">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <span class="text-xs font-bold tracking-widest uppercase" id="music-txt">Play</span>
+    </div>
+
+    <!-- 1. COVER / MAGAZINE COVER -->
+    <div id="cover-magazine">
+        <!-- Bingkai Tipis -->
+        <div class="absolute inset-4 border border-[#1A1A1A] opacity-30 pointer-events-none"></div>
+
+        <div class="cover-content text-center w-full max-w-4xl mx-auto">
+            <p class="text-xs font-bold tracking-[0.4em] uppercase mb-4">The Wedding Issue • Vol. 01</p>
+            
+            <h1 class="masthead mb-2 leading-none">THE<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-[#1a1a1a] to-[#555]">UNION</span></h1>
+            
+            <div class="relative w-full max-w-md mx-auto aspect-[3/4] my-4 overflow-hidden group cursor-pointer">
+                <!-- Cover Image -->
+                <img src="https://images.unsplash.com/photo-1510076857177-7470076d4098?q=80&w=2072&auto=format&fit=crop" class="w-full h-full object-cover editorial-img grayscale group-hover:grayscale-0 transition duration-700">
+                
+                <!-- Overlay Text on Image -->
+                <div class="absolute bottom-4 left-4 text-white text-left mix-blend-difference">
+                    <p class="font-fashion text-3xl italic">Diana</p>
+                    <p class="font-fashion text-3xl italic">& Ikbal</p>
+                </div>
+
+                <!-- Sticker/Badge -->
+                <div class="absolute -top-6 -right-6 badge-spin bg-[#C1666B] rounded-full flex items-center justify-center text-white text-[10px] font-bold tracking-widest w-24 h-24 shadow-lg rotate-12">
+                    <div class="text-center transform -rotate-12">SAVE<br>THE<br>DATE</div>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <p class="mb-2 italic text-gray-500">Special Invitation For:</p>
+                <h3 id="guest-name" class="font-fashion text-2xl font-bold border-b border-black inline-block pb-1 mb-6">Tamu Undangan</h3>
+                <br>
+                <button onclick="openInvitation()" class="btn-fashion">Read Issue</button>
+            </div>
+        </div>
+        
+        <!-- Bottom Bar -->
+        <div class="w-full py-2 border-t border-black flex justify-between px-6 text-[10px] font-bold uppercase tracking-widest">
+            <span>January 18, 2026</span>
+            <span>Padangsidimpuan</span>
+            <span>Rp 0,- (Priceless)</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content" class="hidden">
+        
+        <!-- MARQUEE HEADER (Breaking News Style) -->
+        <div class="marquee-container sticky top-0 z-40">
+            <div class="marquee-content">
+                <span>Breaking News: Diana & Ikbal Are Getting Married</span>
+                <span>•</span>
+                <span>Minggu, 18 Januari 2026</span>
+                <span>•</span>
+                <span>Official Ceremony</span>
+                <span>•</span>
+                <span>Love Is In The Air</span>
+                <span>•</span>
+                <span>Don't Miss The Party</span>
+                <span>•</span>
+                <span>Breaking News: Diana & Ikbal Are Getting Married</span>
+                 <span>•</span>
+                <span>Minggu, 18 Januari 2026</span>
+            </div>
+        </div>
+
+        <!-- HERO SECTION -->
+        <section class="min-h-screen pt-20 px-6 pb-20 max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Title -->
+                <div class="md:col-span-8" data-aos="fade-up">
+                    <h2 class="font-fashion text-6xl md:text-8xl lg:text-9xl leading-[0.85] mb-8">
+                        TRUE<br>
+                        <span class="italic text-[#C1666B]">LOVE</span><br>
+                        STORY
+                    </h2>
+                    <p class="text-lg md:text-xl font-light leading-relaxed max-w-xl border-l-2 border-[#C1666B] pl-6 ml-2">
+                        Kami mengundang Anda untuk menjadi saksi penyatuan dua jiwa dalam ikatan suci pernikahan. Sebuah perayaan cinta, tawa, dan selamanya.
+                    </p>
+                </div>
+
+                <!-- Right Column: Meta Data -->
+                <div class="md:col-span-4 flex flex-col justify-between h-full pt-4 md:pt-20" data-aos="fade-left">
+                    <div class="mb-10">
+                        <p class="text-xs font-bold uppercase tracking-widest border-b border-black pb-2 mb-2">The Groom</p>
+                        <h3 class="font-fashion text-3xl">M. Ikbal Rambe</h3>
+                        <p class="text-xs text-gray-500 mt-1">Putra Bpk. Tohiruddin Rambe (Alm) & Ibu Nurlaila Murni Nasution</p>
+                    </div>
+                    <div class="mb-10">
+                         <p class="text-xs font-bold uppercase tracking-widest border-b border-black pb-2 mb-2">The Bride</p>
+                        <h3 class="font-fashion text-3xl">Nurdiana R. Hrp</h3>
+                        <p class="text-xs text-gray-500 mt-1">Putri Bpk. Ramadhan Harahap (Alm) & Ibu Sakdiah Nasution</p>
+                    </div>
+                    <div>
+                         <p class="text-xs font-bold uppercase tracking-widest border-b border-black pb-2 mb-2">The Date</p>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-fashion text-6xl">18</span>
+                            <div class="flex flex-col text-xs font-bold uppercase">
+                                <span>Januari</span>
+                                <span>2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Big Image -->
+            <div class="mt-12 w-full h-[50vh] md:h-[70vh] relative overflow-hidden group" data-aos="zoom-in" data-aos-duration="1200">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover editorial-img">
+                <div class="absolute bottom-0 right-0 bg-white px-6 py-4">
+                    <p class="font-fashion text-xl italic">Figure 1.1: The Beginning</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE INTERVIEW / STORY SECTION -->
+        <section class="py-20 px-6 bg-[#E8E6E1] border-t border-black">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center gap-4 mb-12">
+                     <span class="w-12 h-12 bg-black text-white rounded-full flex items-center justify-center font-bold text-xl">Q</span>
+                     <h2 class="font-fashion text-4xl">Exclusive Interview</h2>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div data-aos="fade-up">
+                        <h4 class="font-bold text-sm uppercase tracking-widest mb-4 text-[#C1666B]">How We Met</h4>
+                        <p class="text-gray-800 leading-relaxed drop-cap text-justify">
+                            Pertemuan kami berawal di tahun 2018, di lorong kampus yang sibuk. Bukan cinta pada pandangan pertama, melainkan percakapan sederhana tentang buku yang terbawa. Waktu berlalu, percakapan menjadi kebiasaan, dan kebiasaan tumbuh menjadi kebutuhan.
+                        </p>
+                    </div>
+                    <div data-aos="fade-up" data-aos-delay="200">
+                        <h4 class="font-bold text-sm uppercase tracking-widest mb-4 text-[#C1666B]">The Proposal</h4>
+                        <p class="text-gray-800 leading-relaxed text-justify">
+                            Lima tahun kemudian, di bawah langit senja tahun 2023, Ikbal memberanikan diri. Tanpa kemewahan berlebih, hanya ketulusan dan sebuah cincin sederhana. Jawaban "Ya" menjadi awal dari babak baru editorial kehidupan kami.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quote -->
+                <blockquote class="mt-16 text-center border-y border-black py-8" data-aos="zoom-in">
+                    <p class="font-fashion text-2xl md:text-4xl italic">
+                        "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri..."
+                    </p>
+                    <footer class="mt-4 text-xs font-bold uppercase tracking-widest">— QS. Ar-Rum: 21</footer>
+                </blockquote>
+            </div>
+        </section>
+
+        <!-- THE ITINERARY (EVENTS) -->
+        <section class="py-20 px-6 max-w-6xl mx-auto">
+            <h2 class="font-fashion text-5xl mb-16 text-center">The Itinerary</h2>
+
+            <div class="grid md:grid-cols-2 gap-0 border border-black">
+                <!-- Event 1 -->
+                <div class="p-10 border-b md:border-b-0 md:border-r border-black relative group hover:bg-[#E8E6E1] transition duration-500" data-aos="fade-right">
+                    <div class="absolute top-4 right-4 text-4xl opacity-10 font-fashion group-hover:opacity-20">01</div>
+                    <h3 class="font-fashion text-4xl mb-2">Akad Nikah</h3>
+                    <p class="text-xs font-bold uppercase tracking-widest text-[#C1666B] mb-6">Minggu, 08.00 WIB</p>
+                    
+                    <ul class="space-y-4 text-sm border-l border-black pl-6">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt mt-1"></i>
+                            <span>Kediaman Mempelai Wanita<br>Jl. P. Ali Basya, Gg. Kamboja</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-info-circle mt-1"></i>
+                            <span>Dresscode: White & Sage</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Event 2 -->
+                <div class="p-10 relative group hover:bg-[#E8E6E1] transition duration-500" data-aos="fade-left">
+                    <div class="absolute top-4 right-4 text-4xl opacity-10 font-fashion group-hover:opacity-20">02</div>
+                    <h3 class="font-fashion text-4xl mb-2">Resepsi</h3>
+                    <p class="text-xs font-bold uppercase tracking-widest text-[#C1666B] mb-6">Minggu, 10.00 WIB</p>
+                     
+                    <ul class="space-y-4 text-sm border-l border-black pl-6">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt mt-1"></i>
+                            <span>Padangsidimpuan<br>Sumatera Utara</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-glass-cheers mt-1"></i>
+                            <span>Lunch & Entertainment</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center mt-10">
+                <a href="https://maps.app.goo.gl/t7bgkrNbsm66m2pj9" target="_blank" class="btn-fashion inline-block no-underline">
+                    Get Directions <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- LOOKBOOK (GALLERY) -->
+        <section class="py-20 border-t border-black overflow-hidden">
+             <!-- Infinite Scroll Image Strip -->
+             <div class="flex gap-4 animate-[marquee_30s_linear_infinite] w-[200%]">
+                 <img src="https://images.unsplash.com/photo-1511285560982-1356c11d4606?q=80&w=2070&auto=format&fit=crop" class="h-64 md:h-96 w-auto object-cover grayscale hover:grayscale-0 transition duration-500">
+                 <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=2070&auto=format&fit=crop" class="h-64 md:h-96 w-auto object-cover grayscale hover:grayscale-0 transition duration-500">
+                 <img src="nikah1.png" class="h-64 md:h-96 w-auto object-cover grayscale hover:grayscale-0 transition duration-500" onerror="this.src='https://placehold.co/400x600'">
+                 <img src="nikah2.png" class="h-64 md:h-96 w-auto object-cover grayscale hover:grayscale-0 transition duration-500" onerror="this.src='https://placehold.co/400x600'">
+                 <img src="https://images.unsplash.com/photo-1532712938310-34cb3958d42d?q=80&w=1998&auto=format&fit=crop" class="h-64 md:h-96 w-auto object-cover grayscale hover:grayscale-0 transition duration-500">
+                  <!-- Duplicate for loop -->
+                 <img src="https://images.unsplash.com/photo-1511285560982-1356c11d4606?q=80&w=2070&auto=format&fit=crop" class="h-64 md:h-96 w-auto object-cover grayscale hover:grayscale-0 transition duration-500">
+             </div>
+             <p class="text-center text-xs uppercase tracking-widest mt-4">Figure 2.0: The Lookbook</p>
+        </section>
+
+        <!-- GIFT REGISTRY (BARCODE STYLE) -->
+        <section class="py-20 px-6 bg-[#1A1A1A] text-[#F2F0EA]">
+            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                
+                <div data-aos="fade-right">
+                    <h2 class="font-fashion text-5xl mb-6">Gift Registry</h2>
+                    <p class="text-sm font-light text-gray-400 mb-8">
+                        Kehadiran Anda adalah hadiah terbesar bagi kami. Namun jika Anda ingin memberikan tanda kasih, Anda dapat mengirimkannya melalui:
+                    </p>
+                </div>
+
+                <div class="space-y-6" data-aos="fade-left">
+                    <!-- Ticket Style Account Info -->
+                    <div class="ticket-stub p-6 text-black flex justify-between items-center group cursor-pointer" onclick="copyToClipboard('1330012710364')">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Bank Mandiri</p>
+                            <p class="font-mono text-xl font-bold my-1">1330-0127-1036-4</p>
+                            <p class="text-xs">a.n M. Ikbal Rambe</p>
+                        </div>
+                        <div class="h-12 w-12 bg-black text-white flex items-center justify-center rounded-full group-hover:scale-110 transition">
+                            <i class="fas fa-copy"></i>
+                        </div>
+                    </div>
+
+                    <div class="ticket-stub p-6 text-black flex justify-between items-center group cursor-pointer" onclick="copyToClipboard('7292994286')">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">BSI</p>
+                            <p class="font-mono text-xl font-bold my-1">7292-9942-86</p>
+                            <p class="text-xs">a.n Nurdiana R. Hrp</p>
+                        </div>
+                        <div class="h-12 w-12 bg-black text-white flex items-center justify-center rounded-full group-hover:scale-110 transition">
+                             <i class="fas fa-copy"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RSVP FORM (MINIMALIST) -->
+        <section class="py-20 px-6 max-w-xl mx-auto text-center">
+            <h2 class="font-fashion text-4xl mb-8">RSVP & Wishes</h2>
+            
+            <form onsubmit="event.preventDefault(); addWish();" class="text-left space-y-6">
+                <div class="border-b border-black py-2">
+                    <label class="block text-xs font-bold uppercase tracking-widest mb-1">Name</label>
+                    <input type="text" id="senderName" class="w-full bg-transparent focus:outline-none text-xl font-fashion italic placeholder-gray-400" placeholder="Type your name here..." required>
+                </div>
+                
+                <div class="border-b border-black py-2">
+                    <label class="block text-xs font-bold uppercase tracking-widest mb-1">Message</label>
+                    <textarea id="senderMsg" rows="2" class="w-full bg-transparent focus:outline-none text-lg font-light placeholder-gray-400" placeholder="Write a wish for the couple..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-fashion w-full mt-8">Send Message</button>
+            </form>
+
+            <div id="wishesContainer" class="mt-12 text-left space-y-6">
+                <!-- Wishes inserted here -->
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="bg-[#1A1A1A] text-white py-12 text-center border-t border-gray-800">
+            <h1 class="font-fashion text-4xl md:text-6xl mb-4">DIANA & IKBAL</h1>
+            <p class="text-[10px] uppercase tracking-[0.3em] text-gray-500">Est. 2026 • Padangsidimpuan</p>
+            <div class="mt-8">
+                <p class="text-xs text-gray-600">The Wedding Editorial Edition</p>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-0 left-0 w-full bg-[#C1666B] text-white py-4 text-center transform -translate-y-full transition duration-300 z-[10000]">
+        <span class="text-sm font-bold uppercase tracking-widest">Account Number Copied to Clipboard</span>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // OPEN INVITATION
+        function openInvitation() {
+            const cover = document.getElementById('cover-magazine');
+            const main = document.getElementById('main-content');
+            const musicCtrl = document.getElementById('music-ctrl');
+            
+            // Slide Cover Up
+            cover.style.transform = 'translateY(-100%)';
+            
+            // Show Main Content
+            main.classList.remove('hidden');
+            
+            // Play Music
+            toggleMusic();
+            
+            // Init Animation
+            setTimeout(() => { AOS.refresh(); }, 500);
+        }
+
+        // MUSIC CONTROL
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const bars = document.getElementById('sound-bars');
+            const txt = document.getElementById('music-txt');
+            
+            if (audio.paused) {
+                audio.play().catch(e => console.log("Audio play failed"));
+                bars.classList.remove('paused');
+                txt.innerText = "Playing";
+            } else {
+                audio.pause();
+                bars.classList.add('paused');
+                txt.innerText = "Paused";
+            }
+        }
+
+        // COPY CLIPBOARD
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            const toast = document.getElementById('toast');
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateY(-100%)';
+            }, 2500);
+        }
+
+        // ADD WISH
+        function addWish() {
+            const name = document.getElementById('senderName').value;
+            const msg = document.getElementById('senderMsg').value;
+            const container = document.getElementById('wishesContainer');
+            
+            if(name && msg) {
+                const html = `
+                <div class="border-l-4 border-[#C1666B] pl-4 animate-fade-in-up">
+                    <p class="font-fashion text-xl font-bold">${name}</p>
+                    <p class="text-gray-600 font-light mt-1">"${msg}"</p>
+                </div>`;
+                container.insertAdjacentHTML('afterbegin', html);
+                document.getElementById('senderName').value = '';
+                document.getElementById('senderMsg').value = '';
+            }
+        }
+
+        // URL PARAMS & AOS INIT
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const guest = urlParams.get('to');
+            if(guest) document.getElementById('guest-name').innerText = guest;
+            
+            AOS.init({
+                once: false,
+                duration: 1000,
+                offset: 50
+            });
+        });
+    </script>
+</body>
+</html>
